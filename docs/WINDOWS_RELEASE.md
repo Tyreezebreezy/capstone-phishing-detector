@@ -33,13 +33,13 @@ Builds are not byte-for-byte reproducible: rebuilding produces a different hash.
 
 ## Publish
 
-Only after the pull request is reviewed and merged, and only while the repository is **private**. Build from the merged commit, then:
+Only after the pull request is reviewed and merged. The repository is public, so a published release can be downloaded by anyone. Build from the merged commit, then:
 
 ```powershell
 gh release create v1.0.0 release\PhishingDetector-Windows-v1.0.0.zip --draft --title "Phishing Detector v1.0.0" --notes-file packaging\RELEASE_NOTES.md
 ```
 
-Add the ZIP's SHA-256 to the draft notes, then publish it from GitHub. Teammates need repository access to download it.
+Add the ZIP's SHA-256 to the draft notes, then publish it from GitHub. No GitHub account is needed to download it.
 
 ## Limitations
 

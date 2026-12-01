@@ -4,7 +4,7 @@ This record distinguishes verified assistance, third-party tools, and decisions 
 
 ## AI assistance
 
-Recorded ChatGPT/Codex assistance includes reviewing the supplied Python detector, tests, samples, README, and local UI; generating the standard-library web-server layer and browser interface; generating integration tests; refining technical documentation and Mermaid diagrams; and running automated and browser-based verification. Later repository work included Windows recovery, private GitHub publication, explicit HTTP-response cleanup in the test helper, and a documentation quality-control pass.
+Recorded ChatGPT/Codex assistance includes reviewing the supplied Python detector, tests, samples, README, and local UI; generating the standard-library web-server layer and browser interface; generating integration tests; refining technical documentation and Mermaid diagrams; and running automated and browser-based verification. Later repository work included Windows recovery, GitHub publication, explicit HTTP-response cleanup in the test helper, and a documentation quality-control pass.
 
 In December 2026, Claude (Anthropic, through Claude Code) was used for the interface refresh, a Windows port-binding fix and its regression test, the PyInstaller build and smoke-test scripts, testing of the built executable, and related documentation. The detection rules, phrase lists, weights, and thresholds were not changed.
 
@@ -28,7 +28,7 @@ The application source has no third-party Python or JavaScript dependencies. The
 
 - The repository has no research dataset. Its two synthetic `.eml` fixtures use example domains and a documentation IP address.
 - The detector uses no external analysis API, telemetry, reputation service, or externally hosted UI asset.
-- GitHub hosts the private repository and runs CI; it is not part of the local detection process.
+- GitHub hosts the repository and runs CI; it is not part of the local detection process.
 
 ## Privacy and ethics
 

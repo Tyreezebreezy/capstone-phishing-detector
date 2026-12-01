@@ -28,7 +28,7 @@ The executable is unsigned, so Windows may warn before running it. Compare the S
 
 Requirements: **Python 3.10 or newer** and a modern browser. Git is optional if downloading a ZIP.
 
-This repository is private. Accept the owner's invitation and authenticate to GitHub before cloning, or use **Code → Download ZIP** and extract it. See [teammate setup](TEAMMATE_SETUP.md) for authentication and troubleshooting.
+This repository is public: anyone can clone it, or use **Code → Download ZIP** and extract it. See [teammate setup](TEAMMATE_SETUP.md) for authentication and troubleshooting.
 
 ```bash
 git clone https://github.com/Tyreezebreezy/capstone-phishing-detector.git

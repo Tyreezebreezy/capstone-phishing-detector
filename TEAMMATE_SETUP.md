@@ -14,7 +14,7 @@ The interface is **not** a standalone `index.html` file you open with `file://`.
 
 ## Get the project
 
-Group members must accept the invitation to the **private** repository and authenticate to GitHub. With GitHub CLI installed, run `gh auth login` and `gh auth setup-git` before cloning. Alternatively use Git Credential Manager or your configured SSH credentials. Never put tokens in clone URLs or project files.
+The repository is **public**, so cloning needs no sign-in. To push changes, group members must accept the owner's collaborator invitation and authenticate to GitHub. With GitHub CLI installed, run `gh auth login` and `gh auth setup-git` before pushing. Alternatively use Git Credential Manager or your configured SSH credentials. Never put tokens in clone URLs or project files.
 
 ```bash
 git clone https://github.com/Tyreezebreezy/capstone-phishing-detector.git
@@ -24,7 +24,7 @@ After cloning, run the test command for your platform below, then start its laun
 
 ## Windows
 
-1. Download the ZIP from the private GitHub repository (**Code > Download ZIP**) or clone the repository.
+1. Download the ZIP from the GitHub repository (**Code > Download ZIP**) or clone the repository.
 2. Extract the ZIP (if downloaded).
 3. Install Python 3.10+ if necessary. Verify with `py -3 --version` or `python --version` in PowerShell.
 4. Double-click `START_WINDOWS.cmd` in the extracted project folder. A terminal window stays open while the app is running.

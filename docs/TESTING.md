@@ -73,9 +73,9 @@ Close any running copy first. Playwright is a test-only dependency; the app stil
 The [workflow](../.github/workflows/tests.yml) runs on every push and pull request, with read-only repository permission:
 
 1. `python -m unittest discover -v` on Ubuntu with Python 3.10, 3.11, 3.12, and 3.13.
-2. If those pass, a Windows job builds the executable with Python 3.14, runs both smoke tests and the browser test, and uploads two artifacts: the ZIP (`windows-zip-<commit>`) and the logs, screenshots and recording (`test-evidence-<commit>`). The run summary lists the commit and SHA-256 checksums. It does not create a release.
+2. If those pass, a Windows job builds the executable with Python 3.14, runs both smoke tests and the browser test, and then runs the extracted app inside a clean Windows Server Core container that has no Python (`packaging/clean_windows_test.ps1`: interface files and sample scores over HTTP). It uploads two artifacts: the ZIP (`windows-zip-<commit>`) and the logs, screenshots and recording (`test-evidence-<commit>`). The run summary lists the commit and SHA-256 checksums. It does not create a release.
 
-Check the [Actions results](https://github.com/Tyreezebreezy/capstone-phishing-detector/actions/workflows/tests.yml) for the exact commit under review. Artifacts expire (90 days by default) and downloading them needs a GitHub sign-in. The CI Windows runner has Python installed, so it does not prove the download works on a PC without it. Opening the browser automatically, Ctrl+C, closing the window, and the macOS and Linux launchers are not covered by CI.
+Check the [Actions results](https://github.com/Tyreezebreezy/capstone-phishing-detector/actions/workflows/tests.yml) for the exact commit under review. Artifacts expire (90 days by default) and downloading them needs a GitHub sign-in. The container has no desktop or browser, so it does not replace trying the download on a classmate's PC. Opening the browser automatically, Ctrl+C, closing the window, and the macOS and Linux launchers are not covered by CI.
 
 ## Verification record: 2026-12-01
 
@@ -88,7 +88,8 @@ Windows 11 x64, app code as of commit `3df245b`. Update this table when the exec
 | Closing the window, in Windows Terminal and in the classic console | App stopped, port freed, temporary folder removed |
 | Second copy on the same port | Stayed open waiting for Enter; `--port 8766` served the app |
 | Source fallback (`launch.py`) on Python 3.14 and 3.10 | Page and URL scan worked |
-| **Windows PC without Python** | **Not yet tested** |
+| Clean Windows Server 2025 container with no Python (GitHub Actions) | Passed |
+| **Windows desktop PC without Python** | **Not yet tested** |
 | **Downloaded copy: SmartScreen or Smart App Control behavior** | **Not yet tested** |
 | Firefox, screen reader, Windows versions other than 11, macOS or Linux launchers | Not tested |
 

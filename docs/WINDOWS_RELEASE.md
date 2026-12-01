@@ -19,6 +19,7 @@ The script creates `.venv-build`, installs the version pinned in `packaging/requ
 | `samples/` | Two made-up emails for the demo |
 | `SHA256SUMS.txt` | Hash of the executable |
 | `PYTHON_LICENSE.txt` | License of the bundled runtime |
+| `LICENSE.txt` | MIT license of this project |
 
 Builds are not byte-for-byte reproducible: rebuilding produces a different hash. Publish the hash of the exact ZIP you upload.
 

@@ -25,7 +25,8 @@ jobs:
 
   windows-app:
     needs: unittest
-    runs-on: windows-latest
+    # Must match the Windows version of the container used below.
+    runs-on: windows-2025
     env:
       # On pull requests, build the branch's own commit, not GitHub's temporary merge commit.
       BUILD_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -54,6 +55,15 @@ jobs:
           & $python packaging/browser_test.py $env:APP --out evidence --record *>&1 |
               Tee-Object evidence/browser-test.log
           if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Run the extracted app on a clean Windows with no Python
+        shell: pwsh
+        run: |
+          $app = (Resolve-Path (Split-Path $env:APP)).Path
+          $check = (Resolve-Path packaging).Path
+          docker run --rm -v "${app}:C:\app" -v "${check}:C:\check" mcr.microsoft.com/windows/servercore:ltsc2025 `
+              powershell -ExecutionPolicy Bypass -File C:\check\clean_windows_test.ps1 *>&1 |
+              Tee-Object evidence/clean-windows-test.log
+          if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Summarize
         shell: pwsh
         run: |
@@ -64,7 +74,7 @@ jobs:
             "- Source commit: ``$env:BUILD_COMMIT``"
             "- ``$($zip.Name)``: $($zip.Length) bytes, SHA-256 ``$((Get-FileHash $zip).Hash.ToLower())``"
             "- ``PhishingDetector.exe``: $($exe.Length) bytes, SHA-256 ``$((Get-FileHash $exe).Hash.ToLower())``"
-            "- Test build, not a release. Not tested on a PC without Python."
+            "- Passed on a clean Windows Server Core container with no Python. Test build, not a release."
           ) | Add-Content $env:GITHUB_STEP_SUMMARY
       - name: Upload Windows ZIP
         uses: actions/upload-artifact@v7

@@ -115,4 +115,4 @@ The web interface limits URLs to 4,096 characters and email text/files to 2,000,
 - [Standards and methodology](docs/PHISHING_STANDARDS_AND_METHODS.md)
 - [Development provenance and acknowledgments](docs/DEVELOPMENT_PROVENANCE.md)
 
-No project license has been selected. Third-party component licenses are recorded in the provenance document; the team must decide how to license its own work before public redistribution.
+This project is released under the [MIT License](LICENSE). Third-party component licenses are recorded in the [provenance document](docs/DEVELOPMENT_PROVENANCE.md).

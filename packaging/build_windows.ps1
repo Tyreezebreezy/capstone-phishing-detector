@@ -27,6 +27,7 @@ foreach ($old in $stage, $zip) { if (Test-Path $old) { Remove-Item $old -Recurse
 New-Item -ItemType Directory $stage | Out-Null
 Copy-Item dist\PhishingDetector.exe, packaging\README_FIRST.txt $stage
 Copy-Item samples $stage -Recurse
+Copy-Item LICENSE "$stage\LICENSE.txt"
 $pythonHome = & $python -c "import sys; print(sys.base_prefix)"
 Copy-Item (Join-Path $pythonHome "LICENSE.txt") "$stage\PYTHON_LICENSE.txt"
 $hash = (Get-FileHash "$stage\PhishingDetector.exe" -Algorithm SHA256).Hash.ToLower()

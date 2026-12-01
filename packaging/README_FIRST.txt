@@ -48,5 +48,6 @@ PROBLEMS
   To report an error, give your Windows version, the text in the console window,
   and a made-up example that reproduces it. Never send a real private email.
 
+LICENSE.txt (MIT) covers this project.
 PYTHON_LICENSE.txt covers the bundled Python runtime. The program was packaged
 with PyInstaller (https://pyinstaller.org/en/stable/license.html).

@@ -38,7 +38,7 @@ The [ACM Code of Ethics](https://www.acm.org/code-of-ethics), especially privacy
 
 ## Pending team decisions
 
-- **Project license:** no `LICENSE` has been selected. The component licenses above do not license the team's own work. Decide before public redistribution.
+- **Project license:** [MIT](../LICENSE). The component licenses above apply to those components, not to the team's own work.
 - **Academic acknowledgment:** confirm author roles and the instructor's required AI disclosure.
 - **Future evaluation:** agree on data authorization and retention before using non-synthetic messages.
 

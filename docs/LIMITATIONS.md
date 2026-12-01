@@ -18,6 +18,17 @@ Legitimate messages may use urgency, ask a user to log in, include a direct IP a
 
 Attackers can avoid the fixed English phrases, use images or QR codes, hide content in unsupported MIME structures, use a normal-looking HTTPS domain, compromise a legitimate site, or rely on social context. The prototype may return no indicators for a harmful message.
 
+## Known rule quirks
+
+These follow from the current matching logic and were confirmed on 1 December 2026. They are recorded rather than changed, because changing them would change detection behavior without an evaluation.
+
+- Phrases match as substrings: "please cont**act now**" triggers the urgency rule, and so does "ins**urgent**".
+- A line break or extra space inside a phrase ("enter your / password") prevents the match.
+- The link-mismatch rule compares exact hostnames, so showing `https://www.example.org/` while linking to `example.org` scores +3.
+- Anchor text without `http://` or `https://` (for example `example.org`) is not compared.
+- Path terms are checked in the path only, as whole terms: `?next=login` and `/loginpage` do not match.
+- A scheme-less address with a port (`example.org:8080/a`) is reported as `INVALID INPUT`.
+
 ## Features not implemented
 
 - Real-world accuracy evaluation or a labeled dataset.

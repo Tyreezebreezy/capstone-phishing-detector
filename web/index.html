@@ -11,18 +11,22 @@
 <body>
   <main class="shell">
     <header class="page-header">
-      <div>
+      <svg class="mark" viewBox="0 0 40 44" aria-hidden="true" focusable="false">
+        <path class="mark-shield" d="M20 2 37 8v13c0 10-7 17.5-17 21C10 38.5 3 31 3 21V8Z"/>
+        <path class="mark-signal" d="M9 23h6l3-8 5 14 3-6h5"/>
+      </svg>
+      <div class="brand">
         <h1>Phishing Detector</h1>
-        <p>Local, explainable screening for URLs and email content.</p>
+        <p>Email &amp; URL screening · Rule-based analysis</p>
       </div>
-      <span class="local-note">Runs on this computer</span>
+      <span class="local-note">Local · Offline</span>
     </header>
 
     <section class="scanner" aria-labelledby="scanner-heading">
       <h2 id="scanner-heading" class="visually-hidden">Choose a scanner</h2>
       <div class="tabs" role="tablist" aria-label="Scanner mode">
         <button id="url-tab" class="tab is-active" type="button" role="tab" aria-selected="true" aria-controls="url-panel">URL Scanner</button>
-        <button id="email-tab" class="tab" type="button" role="tab" aria-selected="false" aria-controls="email-panel">Email Scanner</button>
+        <button id="email-tab" class="tab" type="button" role="tab" aria-selected="false" aria-controls="email-panel" tabindex="-1">Email Scanner</button>
       </div>
 
       <div id="url-panel" class="panel" role="tabpanel" aria-labelledby="url-tab">
@@ -62,7 +66,7 @@
     <section id="results" class="results" aria-labelledby="results-title" aria-live="polite" hidden></section>
 
     <footer>
-      <p>This heuristic score is not a probability. No indicators does not mean safe.</p>
+      <p>The heuristic score is not a probability. No indicators does not mean safe.</p>
       <p>Proof of concept only — not a production security control.</p>
     </footer>
   </main>

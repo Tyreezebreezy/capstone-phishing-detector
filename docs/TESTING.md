@@ -16,7 +16,7 @@ python3 -m unittest discover -v
 
 `python -m unittest discover -v` also works when `python` selects Python 3.10+. The `TEST_WINDOWS.cmd` and `TEST_MAC_LINUX.sh` wrappers run the same test modules.
 
-The suite contains **30 tests**: 20 in `test_detector.py` and 10 in `test_ui_server.py`. The engine tests construct their fixtures in memory. The integration tests start a temporary server on `127.0.0.1` with an operating-system-assigned port, make real loopback requests, and load `samples/suspicious_email.eml` for the upload case. Restricted environments must permit loopback sockets. No external analysis service or installed Python package is required.
+The suite contains **31 tests**: 20 in `test_detector.py` and 11 in `test_ui_server.py`. The engine tests construct their fixtures in memory. The integration tests start a temporary server on `127.0.0.1` with an operating-system-assigned port, make real loopback requests, and load `samples/suspicious_email.eml` for the upload case. Restricted environments must permit loopback sockets. No external analysis service or installed Python package is required.
 
 ## Existing automated coverage
 
@@ -29,6 +29,7 @@ The suite contains **30 tests**: 20 in `test_detector.py` and 10 in `test_ui_ser
 | Email links | Extraction, deduplication, matching and misleading HTML anchor hosts |
 | `.eml` parsing | Subject/sender, HTML body, 2 MB parser limit |
 | HTTP integration | Interface route, URL/text/file analysis, invalid URL, empty email, unknown path |
+| Port conflict | A second server cannot bind a port already in use |
 | Local access checks | Rejection of foreign Host and supplied Origin headers |
 | Frontend source guard | Presence of `textContent` and absence of `innerHTML` |
 
@@ -51,11 +52,15 @@ Start the platform launcher described in [teammate setup](../TEAMMATE_SETUP.md).
 
 Record the browser, platform, cases run, and outcome in the pull request. The images in [`screenshots/`](../screenshots/) illustrate the interface; they are not a live test dashboard.
 
+## Windows executable
+
+`packaging/build_windows.ps1` runs the suite, builds the executable, and then runs `packaging/smoke_test.py` against it. The smoke test starts the `.exe` from an empty folder with no Python on `PATH` and checks the bundled UI files byte for byte, security headers, sample scores, Host rejection, loopback-only listening, and the port-conflict message. See [Windows release](WINDOWS_RELEASE.md) for the manual release checks.
+
 ## Continuous integration and platform scope
 
-The [workflow](../.github/workflows/tests.yml) runs `python -m unittest -v` on Ubuntu with Python 3.10, 3.11, 3.12, and 3.13 for pushes and pull requests. This discovers the same 30 tests. It uses read-only repository contents permission and no dependency-install step.
+The [workflow](../.github/workflows/tests.yml) runs `python -m unittest -v` on Ubuntu with Python 3.10, 3.11, 3.12, and 3.13 for pushes and pull requests. This discovers the same 31 tests. It uses read-only repository contents permission and no dependency-install step.
 
-Check the [Actions results](https://github.com/Tyreezebreezy/capstone-phishing-detector/actions/workflows/tests.yml) for the exact commit under review. A green Linux test matrix does not verify the graphical launchers on macOS or every teammate's computer. Native macOS launcher behavior remains unverified; Windows verification and current CI results belong in the relevant pull request.
+Check the [Actions results](https://github.com/Tyreezebreezy/capstone-phishing-detector/actions/workflows/tests.yml) for the exact commit under review. The workflow does not build the executable. A green Linux test matrix does not verify the graphical launchers on macOS or every teammate's computer. Native macOS launcher behavior remains unverified; Windows verification and current CI results belong in the relevant pull request.
 
 ## What tests do not prove
 

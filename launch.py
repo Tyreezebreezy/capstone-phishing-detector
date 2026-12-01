@@ -26,12 +26,12 @@ def main() -> int:
         server = create_server(HOST, args.port)
     except OSError as exc:
         print(f"Cannot start local server: {exc}", file=sys.stderr)
-        print("Another copy may already be using port 8765. Close it and retry.", file=sys.stderr)
+        print(f"Another copy may already be using port {args.port}. Close it and retry.", file=sys.stderr)
         return 1
 
     url = f"http://{HOST}:{server.server_port}"
     print(f"Phishing Detector: {url}", flush=True)
-    print("This app runs on your own computer. Press Ctrl+C to stop.", flush=True)
+    print("This app runs on your own computer. Press Ctrl+C or close this window to stop.", flush=True)
     if not args.no_browser:
         # Open only after the socket has been bound. No external websites are visited.
         threading.Timer(0.5, lambda: webbrowser.open_new_tab(url)).start()
@@ -45,4 +45,11 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    exit_code = main()
+    if exit_code and getattr(sys, "frozen", False):
+        # A double-clicked .exe would otherwise close before the error can be read.
+        try:
+            input("Press Enter to close this window...")
+        except (EOFError, KeyboardInterrupt):
+            pass
+    raise SystemExit(exit_code)

@@ -225,7 +225,7 @@ flowchart TD
     Server --> Engine
     Repo --> Unit["test_detector.py<br/>20 engine tests"]
     Unit --> Engine
-    Repo --> Integration["test_ui_server.py<br/>10 integration tests"]
+    Repo --> Integration["test_ui_server.py<br/>11 integration tests"]
     Integration --> Server
     Repo --> Samples["samples/<br/>synthetic .eml fixtures"]
     Integration --> Samples
@@ -235,6 +235,9 @@ flowchart TD
     CI --> Unit
     CI --> Integration
     Repo --> Screens["screenshots/<br/>verified UI views"]
+    Repo --> Packaging["packaging/<br/>Windows .exe build + smoke test"]
+    Packaging --> Server
+    Packaging --> Web
 ```
 
 Source: [`components.mmd`](diagrams/components.mmd)

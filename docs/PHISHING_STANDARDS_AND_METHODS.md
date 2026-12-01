@@ -15,6 +15,16 @@
 | [OWASP Input Validation Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html) | Application security guidance | The web server limits input sizes and rejects invalid requests; URL analysis checks syntactic features. | **Defensive design alignment**, not a full OWASP assessment. |
 | [OWASP Cross Site Scripting Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) | Application security guidance | The frontend builds results using DOM nodes and `textContent` to display untrusted email and URL text instead of executing HTML. | **Defensive design alignment**, not a security certification. |
 
+## Public guidance and comparable tools
+
+| Reference | What it says or does | Relationship to this project |
+| --- | --- | --- |
+| [NIST small-business phishing guidance](https://www.nist.gov/itl/smallbusinesscyber/guidance-topic/phishing) | Lists a sense of urgency ("act now") among warning signs and advises verifying requests independently. | Supports the idea of the urgency rule. No weights come from NIST. |
+| [FTC: Phishing scams can be hard to spot](https://consumer.ftc.gov/consumer-alerts/2024/12/phishing-scams-can-be-hard-spot) (December 2024) | Warns about unexpected links and attachments that lead to requests for personal information. | Supports the idea of the sensitive-information and link rules. |
+| [Apache SpamAssassin: how scores are assigned](https://cwiki.apache.org/confluence/spaces/SPAMASSASSIN/pages/119543481/HowScoresAreAssigned) | Adds weighted rule scores; its weights are optimized automatically against mail corpora. | Same general approach of summing rule points. **Our weights are hand-picked and untrained.** No SpamAssassin code is used. |
+| [Rspamd phishing module](https://docs.rspamd.com/modules/phishing/) | Compares the URL a message displays with the URL it links to, among other checks. | Methodological comparison for the mismatch rule. No Rspamd code or integration. |
+| [chew-sudo/phishing-email-analyzer](https://github.com/chew-sudo/phishing-email-analyzer) | Third-party `.eml` analysis project. | Comparable project looked at during planning. No source reuse has been identified. |
+
 ## Future-relevant email authentication standards (NOT implemented)
 
 | Reference | What it covers | Current status |
@@ -28,17 +38,26 @@ Note: Many older tutorials cite RFC 7489 as the DMARC specification. RFC 9989 is
 
 ## Implemented checks and custom weights (from `phishing_detector.py`)
 
-| Input | Detection feature | Weight |
-| --- | --- | ---: |
-| URL | HTTP rather than HTTPS | +1 |
-| URL | Username/password userinfo within URL authority (`@` obfuscation) | +2 |
-| URL | Numeric IP address as host | +2 |
-| URL | Punycode or `xn--` hostname | +1 |
-| URL | `verify`, `reset-password`, `password`, or `login` path terms | +1 |
-| Email | Urgency/account-threat phrase | +1 |
-| Email | Explicit sensitive-information request | +2 |
-| Email | Visible URL host differs from the actual HTML anchor host | +3 |
-| Email | Strongest of the inspected embedded URL scores | +maximum URL score |
+Every weight is a team-chosen prototype value. The "why" column explains the idea behind a rule, not the size of its number.
+
+| Input | Detection feature | Weight | Why the rule exists | Why it is not proof |
+| --- | --- | ---: | --- | --- |
+| URL | HTTP rather than HTTPS | +1 | The connection is not protected by TLS. | Legitimate HTTP sites exist; phishing sites can use HTTPS. |
+| URL | Username or password before `@` | +2 | `https://trusted.example@other.example` actually goes to `other.example`. | Some tools use this syntax legitimately. |
+| URL | Numeric IP address as host | +2 | Public sign-in links normally use a domain name. | Routers, labs and internal systems use IP addresses. |
+| URL | Punycode (`xn--`) hostname | +1 | Encoded international names can imitate familiar ones. | Most internationalized domains are honest. |
+| URL | `verify`, `reset-password`, `password` or `login` as a path term | +1 | The link points toward a credential page. | Nearly every real service has a login page. |
+| Email | Urgency or account-threat phrase | +1 | Pressure is a common social-engineering cue. | Real deadlines use the same words. |
+| Email | Explicit request for sensitive information | +2 | Collecting credentials or personal data is a common phishing goal. | A phrase match cannot judge who is asking or why. |
+| Email | Visible URL host differs from the HTML link's real host | +3 | The reader is shown one destination and sent to another. | Mail tracking links also do this. |
+| Email | Highest score among inspected embedded URLs | +that score | Reuses the URL rules without counting every link. | An aggregation choice made for this project. |
+
+Matched phrases (case-insensitive substrings):
+
+- **Urgency:** `act now`, `immediately`, `urgent`, `account suspended`, `within 24 hours`, `final warning`, `account will be locked`, `limited time to respond`
+- **Sensitive request:** `verify your password`, `enter your password`, `confirm your password`, `provide your password`, `provide your ssn`, `provide your credit card`, `enter your one-time code`, `send your password`
+
+**Worked examples:** `http://192.0.2.10/login` = HTTP 1 + IP host 2 + path term 1 = **4**. `samples/suspicious_email.eml` = urgency 1 + sensitive request 2 + link mismatch 3 + strongest URL 4 = **10**.
 
 **Thresholds:** Score 0 = `NO INDICATORS FOUND`; 1–2 = `REVIEW RECOMMENDED`; 3+ = `HIGH RISK`. Invalid URLs return `INVALID INPUT` and are not assigned a valid risk level. Email scoring uses *only the highest-scoring inspected embedded URL*, not a sum over all URLs. The program inspects a maximum of 20 unique extracted URLs.
 
@@ -52,6 +71,9 @@ Note: Many older tutorials cite RFC 7489 as the DMARC specification. RFC 9989 is
 - No live email-security gateway, attachment scanning, or machine-learning classifier is implemented.
 
 ## Describing the methodology
+
+> Our application performs static analysis of email messages and URLs using a small set of predefined phishing indicators. The indicators are informed by publicly documented phishing behaviors and by examples of rule-based filtering systems, but the numerical weights and thresholds are our own uncalibrated prototype choices. The program explains why each rule triggered. It does not verify website reputation, sender authentication, or actual maliciousness, so the score is a screening aid rather than a security verdict.
+
 
 The design can be described as **“an offline, explainable, rule-based phishing screening prototype informed by NIST phishing guidance, mapped to MITRE ATT&CK T1566, using standard-library email and URL parsing and OWASP-inspired untrusted-input handling.”**
 

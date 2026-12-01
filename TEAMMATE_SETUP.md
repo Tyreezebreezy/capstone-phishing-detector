@@ -1,5 +1,9 @@
 # Teammate Setup
 
+## Easiest option: Windows download
+
+No Python needed. Download the ZIP from the repository's **Releases** page (once published), extract it, and double-click `PhishingDetector.exe`. `README_FIRST.txt` inside the ZIP explains stopping, the unsigned-app warning, and the checksum. The rest of this page is for running or changing the source.
+
 ## Requirements and local operation
 
 This repository contains everything needed to run the **same local phishing detector** on Windows, macOS, or Linux. It uses only Python's standard library and the bundled HTML/CSS/JavaScript interface, so you do **not** need `pip install`, an API key, a database, or an internet connection after you have downloaded the repository and installed Python.

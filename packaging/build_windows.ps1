@@ -31,7 +31,8 @@ $hash = (Get-FileHash "$stage\PhishingDetector.exe" -Algorithm SHA256).Hash.ToLo
 Set-Content "$stage\SHA256SUMS.txt" "$hash  PhishingDetector.exe" -Encoding ascii
 
 $zip = "release\PhishingDetector-Windows-v$Version.zip"
-Compress-Archive -Path $stage -DestinationPath $zip
+# Compress-Archive in Windows PowerShell 5.1 writes backslashes into ZIP entry names.
+& $python -c "import shutil, sys; shutil.make_archive(sys.argv[1], 'zip', 'release', 'PhishingDetector-Windows')" "releasePhishingDetector-Windows-v$Version"; Assert-Success "zip"
 "EXE SHA256: $hash"
 "ZIP SHA256: " + (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
 "ZIP: $zip"

@@ -54,13 +54,28 @@ Record the browser, platform, cases run, and outcome in the pull request. The im
 
 ## Windows executable
 
-`packaging/build_windows.ps1` runs the suite, builds the executable, and then runs `packaging/smoke_test.py` against it. The smoke test starts the `.exe` from an empty folder with no Python on `PATH` and checks the bundled UI files byte for byte, security headers, sample scores, Host rejection, loopback-only listening, and the port-conflict message. See [Windows release](WINDOWS_RELEASE.md) for the manual release checks.
+`packaging/build_windows.ps1` runs the suite, builds the executable, runs `packaging/smoke_test.py` against it, then runs the same check again on the executable extracted from the ZIP into a folder with spaces in its path. The smoke test starts the `.exe` from an empty folder with no Python on `PATH` and checks the bundled UI files byte for byte, security headers, sample scores, finding reasons, error responses, Host and Origin rejection, loopback-only listening, the port-conflict message, and that the port is free after shutdown. See [Windows release](WINDOWS_RELEASE.md) for the manual release checks.
+
+### Browser test
+
+`packaging/browser_test.py` starts the extracted executable on the default port and drives it in the Microsoft Edge that ships with Windows, at 1280x800 and 390x844. It checks every case in the manual list above except the platform launchers, plus the loading state, covered buttons, sideways scrolling, console errors, and that the page requests nothing outside `127.0.0.1:8765`. It saves screenshots, and with `--record` a walkthrough video. After a build:
+
+```powershell
+.venv-build\Scripts\python.exe -m pip install -r packaging\requirements-test.txt
+.venv-build\Scripts\python.exe -m playwright install ffmpeg
+.venv-build\Scripts\python.exe packaging\browser_test.py "build\extracted zip test\PhishingDetector-Windows\PhishingDetector.exe" --out evidence --record
+```
+
+Close any running copy first. Playwright is a test-only dependency; the app still needs none.
 
 ## Continuous integration and platform scope
 
-The [workflow](../.github/workflows/tests.yml) runs `python -m unittest -v` on Ubuntu with Python 3.10, 3.11, 3.12, and 3.13 for pushes and pull requests. This discovers the same 31 tests. It uses read-only repository contents permission and no dependency-install step.
+The [workflow](../.github/workflows/tests.yml) runs on every push and pull request, with read-only repository permission:
 
-Check the [Actions results](https://github.com/Tyreezebreezy/capstone-phishing-detector/actions/workflows/tests.yml) for the exact commit under review. The workflow does not build the executable. A green Linux test matrix does not verify the graphical launchers on macOS or every teammate's computer. Native macOS launcher behavior remains unverified; Windows verification and current CI results belong in the relevant pull request.
+1. `python -m unittest discover -v` on Ubuntu with Python 3.10, 3.11, 3.12, and 3.13.
+2. If those pass, a Windows job builds the executable with Python 3.14, runs both smoke tests and the browser test, and uploads two artifacts: the ZIP (`windows-zip-<commit>`) and the logs, screenshots and recording (`test-evidence-<commit>`). The run summary lists the commit and SHA-256 checksums. It does not create a release.
+
+Check the [Actions results](https://github.com/Tyreezebreezy/capstone-phishing-detector/actions/workflows/tests.yml) for the exact commit under review. Artifacts expire (90 days by default) and downloading them needs a GitHub sign-in. The CI Windows runner has Python installed, so it does not prove the download works on a PC without it. Opening the browser automatically, Ctrl+C, closing the window, and the macOS and Linux launchers are not covered by CI.
 
 ## What tests do not prove
 

@@ -21,6 +21,7 @@ Built as a student cybersecurity project, the detector uses Python's standard li
 1. Open the repository's **Releases** page and download `PhishingDetector-Windows-v1.0.0.zip`. *(Available once the team publishes the release.)*
 2. Extract the ZIP, then double-click `PhishingDetector.exe`.
 3. Your browser opens the local app. Close the console window (or press **Ctrl+C** in it) to stop.
+4. **Cannot start local server?** A copy is probably already running: use it, or close its window (or end `PhishingDetector.exe` in Task Manager). If another program uses the port, run `.\PhishingDetector.exe --port 8766`.
 
 The executable is unsigned, so Windows may warn before running it. Compare the SHA-256 with the release notes, and do not disable security tools. Details: [Windows release](docs/WINDOWS_RELEASE.md).
 

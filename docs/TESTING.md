@@ -77,6 +77,21 @@ The [workflow](../.github/workflows/tests.yml) runs on every push and pull reque
 
 Check the [Actions results](https://github.com/Tyreezebreezy/capstone-phishing-detector/actions/workflows/tests.yml) for the exact commit under review. Artifacts expire (90 days by default) and downloading them needs a GitHub sign-in. The CI Windows runner has Python installed, so it does not prove the download works on a PC without it. Opening the browser automatically, Ctrl+C, closing the window, and the macOS and Linux launchers are not covered by CI.
 
+## Verification record: 2026-12-01
+
+Windows 11 x64, app code as of commit `3df245b`. Update this table when the executable is rebuilt for a release.
+
+| Check | Result |
+|---|---|
+| Automated suite and Windows job on GitHub Actions | Passed |
+| Browser test in Microsoft Edge 158 and Google Chrome 158 | Passed, desktop and phone widths |
+| Closing the window, in Windows Terminal and in the classic console | App stopped, port freed, temporary folder removed |
+| Second copy on the same port | Stayed open waiting for Enter; `--port 8766` served the app |
+| Source fallback (`launch.py`) on Python 3.14 and 3.10 | Page and URL scan worked |
+| **Windows PC without Python** | **Not yet tested** |
+| **Downloaded copy: SmartScreen or Smart App Control behavior** | **Not yet tested** |
+| Firefox, screen reader, Windows versions other than 11, macOS or Linux launchers | Not tested |
+
 ## What tests do not prove
 
 Unit and integration tests check selected expected behavior. They do not establish real-world phishing accuracy, precision, recall, false-positive or false-negative rates, adversarial robustness, production-scale performance, or fitness as a security control. Such claims require a labeled dataset and a separate evaluation protocol.

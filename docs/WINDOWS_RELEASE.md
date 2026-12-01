@@ -29,7 +29,7 @@ Builds are not byte-for-byte reproducible: rebuilding produces a different hash.
 3. Run the [manual UI checklist](TESTING.md#manual-ui-checklist).
 4. Close the console window, and separately press Ctrl+C. No `PhishingDetector.exe` process should remain.
 5. Scan the folder with Windows Defender.
-6. Try it on a Windows PC that has no Python installed.
+6. Try it on a Windows PC that has no Python installed: extract all, double-click, scan `http://192.0.2.10/login` (High Risk, 4), upload `samples\suspicious_email.eml` (High Risk, 10), close the window. Record the Windows version and any warning in the [verification record](TESTING.md#verification-record-2026-12-01).
 7. Download the published ZIP again and compare its SHA-256.
 
 ## Publish

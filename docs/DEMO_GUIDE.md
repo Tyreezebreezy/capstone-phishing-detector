@@ -41,7 +41,7 @@ If asked for more: `http://example.org` scores 1 (**REVIEW RECOMMENDED**), and `
 
 ## Recording and screenshots (fallback)
 
-Captured automatically by `packaging/browser_test.py` from an executable built from commit `5d64f72`, in Microsoft Edge. They show the page only, without the browser's address bar, and the recording has no sound.
+Captured automatically by `packaging/browser_test.py` from an executable built from commit `5d64f72` (the app code is unchanged since), in Microsoft Edge. They show the page only, without the browser's address bar, and the recording has no sound.
 
 [**Walkthrough recording**](demo/walkthrough.mp4) (69 seconds): 0:00 open · 0:07 normal URL · 0:18 suspicious URL · 0:35 invalid input · 0:45 suspicious email · 1:05 reset.
 

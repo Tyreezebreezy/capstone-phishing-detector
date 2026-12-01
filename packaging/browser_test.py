@@ -61,7 +61,7 @@ def check(page, samples, out, label, scratch):
     def shot(name):
         fits(page, f"{label} {name}")
         page.evaluate("window.scrollTo(0, 0)")
-        page.screenshot(path=out / f"{label}-{name}.png", full_page=True)
+        page.screenshot(path=out / f"{label}-{name}.png", full_page=True, animations="disabled")
 
     errors, requests, executed = [], [], []
     page.on("console", lambda m: m.type == "error" and errors.append(m.text))

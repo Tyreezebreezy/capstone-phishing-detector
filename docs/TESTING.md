@@ -93,6 +93,8 @@ Windows 11 x64, app code as of commit `3df245b`. Update this table when the exec
 | **Downloaded copy: SmartScreen or Smart App Control behavior** | **Not yet tested** |
 | Firefox, screen reader, Windows versions other than 11, macOS or Linux launchers | Not tested |
 
+The published [v1.0.0 release](https://github.com/Tyreezebreezy/capstone-phishing-detector/releases/tag/v1.0.0) (built from `269d3c4`) was downloaded back, matched its SHA-256 (`012edc0d…6302`), and passed the smoke test and the Edge browser test.
+
 ## What tests do not prove
 
 Unit and integration tests check selected expected behavior. They do not establish real-world phishing accuracy, precision, recall, false-positive or false-negative rates, adversarial robustness, production-scale performance, or fitness as a security control. Such claims require a labeled dataset and a separate evaluation protocol.

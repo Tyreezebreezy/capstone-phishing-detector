@@ -2,7 +2,7 @@
 
 ## Easiest option: Windows download
 
-No Python needed. Download the ZIP from the repository's **Releases** page (once published), extract it, and double-click `PhishingDetector.exe`. `README_FIRST.txt` inside the ZIP explains stopping, the unsigned-app warning, and the checksum. The rest of this page is for running or changing the source.
+No Python needed. Download the ZIP from the [latest release](https://github.com/Tyreezebreezy/capstone-phishing-detector/releases/latest), extract it, and double-click `PhishingDetector.exe`. `README_FIRST.txt` inside the ZIP explains stopping, the unsigned-app warning, and the checksum. The rest of this page is for running or changing the source.
 
 ## Requirements and local operation
 

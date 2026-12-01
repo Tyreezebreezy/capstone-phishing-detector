@@ -18,7 +18,7 @@ Built as a student cybersecurity project, the detector uses Python's standard li
 
 ## Windows download (no Python needed)
 
-1. Open the repository's **Releases** page and download `PhishingDetector-Windows-v1.0.0.zip`. *(Available once the team publishes the release.)*
+1. Open the [latest release](https://github.com/Tyreezebreezy/capstone-phishing-detector/releases/latest) and download `PhishingDetector-Windows-v1.0.0.zip`.
 2. Extract the ZIP, then double-click `PhishingDetector.exe`.
 3. Your browser opens the local app. Close the console window (or press **Ctrl+C** in it) to stop.
 4. **Cannot start local server?** A copy is probably already running: use it, or close its window (or end `PhishingDetector.exe` in Task Manager). If another program uses the port, run `.\PhishingDetector.exe --port 8766`.

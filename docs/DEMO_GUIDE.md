@@ -10,7 +10,7 @@ Our project is a Python phishing screener. You paste a URL or an email, or uploa
 
 ## Before the presentation
 
-1. Get the Windows ZIP (until a release exists: the `windows-zip-…` artifact of the latest [Actions run](https://github.com/Tyreezebreezy/capstone-phishing-detector/actions/workflows/tests.yml), which needs a GitHub sign-in).
+1. Download the Windows ZIP from the [latest release](https://github.com/Tyreezebreezy/capstone-phishing-detector/releases/latest). No GitHub account is needed.
 2. **Extract the whole ZIP** (right-click → Extract All). The `samples` folder is inside it.
 3. Run it once on the presentation computer. The EXE is unsigned, so Windows may warn or block it; find that out before the day, and do not turn off security tools.
 4. Copy this repository's [`demo/`](demo/) folder somewhere that works without internet.

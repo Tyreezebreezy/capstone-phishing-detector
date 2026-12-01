@@ -12,6 +12,8 @@ RUN IT
      If the browser does not open, type that address in yourself.
   4. To stop: close the console window, or click it and press Ctrl+C.
 
+The samples folder has two made-up emails to try on the Email Scanner tab.
+
 You do not need to install Python. You do need a web browser. The first start
 can take a few seconds because the program unpacks itself to a temporary folder.
 
@@ -39,7 +41,10 @@ CHECK THE FILE
 
 PROBLEMS
   "Cannot start local server": another copy is probably already open. Use that
-  one, or close it and start again.
+  one, or close its window and start again. If you cannot find the window, end
+  PhishingDetector.exe in Task Manager. If a different program is using the
+  port, run this in PowerShell inside the extracted folder:
+      .\PhishingDetector.exe --port 8766
   To report an error, give your Windows version, the text in the console window,
   and a made-up example that reproduces it. Never send a real private email.
 

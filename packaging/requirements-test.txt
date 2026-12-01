@@ -1,0 +1,2 @@
+# Only needed for packaging/browser_test.py; the app itself has no dependencies.
+playwright==1.65.2

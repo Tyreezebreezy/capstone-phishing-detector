@@ -64,12 +64,16 @@ def main(exe_path):
                 status, _, body = call(base, endpoint, raw, {"Content-Type": kind})
                 assert status == 200, (endpoint, status, body)
                 result = json.loads(body)["result"]
+                reasons[:] = result["findings"]
                 return result["score"], result["classification"]
+
+            reasons = []
 
             url = "/api/analyze-url"
             assert analyze(url, {"url": "https://example.org"}) == (0, "NO INDICATORS FOUND")
             assert analyze(url, {"url": "http://example.org"}) == (1, "REVIEW RECOMMENDED")
             assert analyze(url, {"url": "http://192.0.2.10/login"}) == (4, "HIGH RISK")
+            assert [r.split()[0] for r in reasons] == ["HTTP", "Destination", "URL"], reasons
             assert analyze(url, {"url": "javascript:alert(1)"}) == (0, "INVALID INPUT")
             # Non-ASCII host exercises the bundled IDNA codec.
             assert analyze(url, {"url": "https://bücher.example/"}) == (1, "REVIEW RECOMMENDED")
@@ -77,6 +81,19 @@ def main(exe_path):
             for name, expected in (("normal_email.eml", (0, "NO INDICATORS FOUND")),
                                    ("suspicious_email.eml", (10, "HIGH RISK"))):
                 assert analyze("/api/analyze-email-file", (ROOT / "samples" / name).read_bytes()) == expected, name
+            # reasons now holds the suspicious sample's findings.
+            assert [r.split()[0] for r in reasons] == ["Urgency", "Message", "Displayed", "An"], reasons
+
+            json_type = {"Content-Type": "application/json"}
+            for endpoint, raw, headers, status in (
+                    ("/api/analyze-email", b'{"text": "  "}', json_type, 400),
+                    ("/api/analyze-email", b"not json", json_type, 400),
+                    (url, b'{"url": "x"}', {"Content-Type": "text/plain"}, 400),
+                    (url, json.dumps({"url": "a" * 4097}).encode(), json_type, 413),
+                    ("/api/analyze-email-file", b"", {}, 400),
+                    (url, b'{"url": "x"}', {**json_type, "Origin": "http://attacker.example"}, 403)):
+                got = call(base, endpoint, raw, headers)[0]
+                assert got == status, (endpoint, raw[:40], got, status)
 
             assert call(base, "/", headers={"Host": "attacker.example"})[0] == 403
             assert call(base, "/../launch.py")[0] == 404
@@ -91,7 +108,16 @@ def main(exe_path):
             # One-file builds run as a bootloader plus a child; end both.
             subprocess.run(["taskkill", "/T", "/F", "/PID", str(server.pid)], capture_output=True)
             server.wait(timeout=10)
-    print("Smoke test passed: assets, API scores, local-only binding, port conflict.")
+        for attempt in range(50):
+            try:
+                with socket.socket() as s:
+                    s.bind(("127.0.0.1", port))
+                break
+            except OSError:
+                assert attempt < 49, f"port {port} still in use after shutdown"
+                time.sleep(0.2)
+    print(f"Smoke test passed for {exe}: assets, API scores and reasons, error responses, "
+          "local-only binding, port conflict, port freed after shutdown.")
 
 
 if __name__ == "__main__":

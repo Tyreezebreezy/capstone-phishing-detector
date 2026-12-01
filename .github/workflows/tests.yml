@@ -60,6 +60,7 @@ jobs:
         run: |
           $app = (Resolve-Path (Split-Path $env:APP)).Path
           $check = (Resolve-Path packaging).Path
+          Start-Service docker  # Installed on the runner but not always running.
           docker run --rm -v "${app}:C:\app" -v "${check}:C:\check" mcr.microsoft.com/windows/servercore:ltsc2025 `
               powershell -ExecutionPolicy Bypass -File C:\check\clean_windows_test.ps1 *>&1 |
               Tee-Object evidence/clean-windows-test.log

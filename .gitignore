@@ -14,3 +14,9 @@ Thumbs.db
 *.log
 *.tmp
 *.swp
+.venv-build/
+build/
+dist/
+release/
+*.spec
+evidence/

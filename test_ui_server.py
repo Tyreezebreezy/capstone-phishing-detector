@@ -86,6 +86,11 @@ class UIServerIntegrationTests(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertIn("Paste an email message", body["error"])
 
+    def test_second_server_cannot_share_the_port(self):
+        # Windows would otherwise let a second copy bind the same port silently.
+        with self.assertRaises(OSError):
+            create_server(port=self.server.server_port).server_close()
+
     def test_unknown_path_is_not_served(self):
         status, body = self.request("/../phishing_detector.py")
         self.assertEqual(status, 404)

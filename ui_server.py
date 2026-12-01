@@ -11,6 +11,7 @@ import argparse
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -175,8 +176,13 @@ class PhishingUIHandler(BaseHTTPRequestHandler):
         print(f"{self.address_string()} - {format % args}")
 
 
+class LocalServer(ThreadingHTTPServer):
+    # On Windows, SO_REUSEADDR lets a second process bind a port that is already in use.
+    allow_reuse_address = os.name != "nt"
+
+
 def create_server(host: str = HOST, port: int = PORT) -> ThreadingHTTPServer:
-    return ThreadingHTTPServer((host, port), PhishingUIHandler)
+    return LocalServer((host, port), PhishingUIHandler)
 
 
 def main() -> None:

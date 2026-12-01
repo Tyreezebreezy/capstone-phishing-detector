@@ -21,4 +21,71 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Run unit and integration tests
-        run: python -m unittest -v
+        run: python -m unittest discover -v
+
+  windows-app:
+    needs: unittest
+    # Must match the Windows version of the container used below.
+    runs-on: windows-2025
+    env:
+      # On pull requests, build the branch's own commit, not GitHub's temporary merge commit.
+      BUILD_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      APP: build\extracted zip test\PhishingDetector-Windows\PhishingDetector.exe
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.BUILD_COMMIT }}
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Build the executable, then smoke test it and the extracted ZIP
+        shell: pwsh
+        run: |
+          python -m venv .venv-build
+          New-Item -ItemType Directory -Force evidence | Out-Null
+          ./packaging/build_windows.ps1 *>&1 | Tee-Object evidence/build-and-smoke-test.log
+      - name: Browser test against the extracted executable
+        shell: pwsh
+        run: |
+          $python = ".venv-build\Scripts\python.exe"
+          & $python -m pip install --quiet -r packaging/requirements-test.txt
+          & $python -m playwright install ffmpeg
+          & $python packaging/browser_test.py $env:APP --out evidence --record *>&1 |
+              Tee-Object evidence/browser-test.log
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Run the extracted app on a clean Windows with no Python
+        shell: pwsh
+        run: |
+          $app = (Resolve-Path (Split-Path $env:APP)).Path
+          $check = (Resolve-Path packaging).Path
+          Start-Service docker  # Installed on the runner but not always running.
+          docker run --rm -v "${app}:C:\app" -v "${check}:C:\check" mcr.microsoft.com/windows/servercore:ltsc2025 `
+              powershell -ExecutionPolicy Bypass -File C:\check\clean_windows_test.ps1 *>&1 |
+              Tee-Object evidence/clean-windows-test.log
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Summarize
+        shell: pwsh
+        run: |
+          $zip = Get-Item release/*.zip
+          $exe = Get-Item $env:APP
+          @(
+            "## Windows build"
+            "- Source commit: ``$env:BUILD_COMMIT``"
+            "- ``$($zip.Name)``: $($zip.Length) bytes, SHA-256 ``$((Get-FileHash $zip).Hash.ToLower())``"
+            "- ``PhishingDetector.exe``: $($exe.Length) bytes, SHA-256 ``$((Get-FileHash $exe).Hash.ToLower())``"
+            "- Passed on a clean Windows Server Core container with no Python. Test build, not a release."
+          ) | Add-Content $env:GITHUB_STEP_SUMMARY
+      - name: Upload Windows ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-zip-${{ env.BUILD_COMMIT }}
+          path: release/*.zip
+          if-no-files-found: error
+      - name: Upload logs, screenshots and recording
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-evidence-${{ env.BUILD_COMMIT }}
+          path: evidence/

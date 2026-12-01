@@ -25,11 +25,11 @@ function setMode(mode) {
     const active = name === mode;
     tabs[name].classList.toggle("is-active", active);
     tabs[name].setAttribute("aria-selected", String(active));
+    tabs[name].tabIndex = active ? 0 : -1;
     panels[name].hidden = !active;
   }
   clearMessages();
   results.hidden = true;
-  (mode === "url" ? urlInput : emailInput).focus();
 }
 
 function clearMessages() {
@@ -57,7 +57,12 @@ function setBusy(form, busy, message) {
 }
 
 async function requestAnalysis(url, options) {
-  const response = await fetch(url, options);
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch {
+    throw new Error("Cannot reach the local app. Check that its window is still open, then retry.");
+  }
   let payload;
   try {
     payload = await response.json();
@@ -70,10 +75,17 @@ async function requestAnalysis(url, options) {
   return payload.result;
 }
 
+const SUMMARIES = {
+  "HIGH RISK": "The matched rules add up to the high-risk range. This is a warning, not a confirmed verdict.",
+  "REVIEW RECOMMENDED": "Some warning signs matched. Verify through a trusted channel before acting.",
+  "NO INDICATORS FOUND": "None of the implemented rules matched. This does not mean the input is safe.",
+  "INVALID INPUT": "This is not a readable web address, so it was not scored. Enter an http:// or https:// URL.",
+};
+
 function riskClass(classification) {
-  if (classification === "HIGH RISK" || classification === "INVALID INPUT") return "risk-high";
+  if (classification === "HIGH RISK") return "risk-high";
   if (classification === "REVIEW RECOMMENDED") return "risk-review";
-  return "risk-safe";
+  return "risk-neutral";
 }
 
 function element(tag, className, text) {
@@ -87,9 +99,9 @@ function defang(value) {
   return value.replace(/^https:\/\//i, "hxxps[:]//").replace(/^http:\/\//i, "hxxp[:]//");
 }
 
-function findingsBlock(items) {
+function findingsBlock(items, heading) {
   const section = element("section", "result-section");
-  section.append(element("h3", "", "Triggered findings"));
+  section.append(element("h3", "", heading));
   if (!items.length) {
     section.append(element("p", "empty-findings", "No heuristic findings were triggered."));
     return section;
@@ -135,12 +147,17 @@ function renderResult(result) {
   const titleWrap = element("div", "");
   const title = element("h2", "classification", result.classification);
   title.id = "results-title";
-  titleWrap.append(title);
-  const score = element("div", "score-block");
-  score.append(element("span", "", "Heuristic score"));
-  score.append(element("strong", "", String(result.score)));
-  heading.append(titleWrap, score);
+  titleWrap.append(title, element("p", "summary", SUMMARIES[result.classification]));
+  heading.append(titleWrap);
+  const invalid = result.classification === "INVALID INPUT";
+  if (!invalid) {
+    const score = element("div", "score-block");
+    score.append(element("span", "", "Heuristic score"));
+    score.append(element("strong", "", String(result.score)));
+    heading.append(score);
+  }
   results.append(heading);
+  if (result.input) results.append(element("p", "checked-input", defang(result.input)));
 
   if (result.type === "email") {
     const meta = element("div", "result-meta");
@@ -152,14 +169,29 @@ function renderResult(result) {
     results.append(meta);
   }
 
-  results.append(findingsBlock(result.findings));
+  let findingsTitle = "Triggered findings";
+  if (invalid) findingsTitle = "What to fix";
+  else if (result.findings.length) findingsTitle = "Why it was flagged";
+  results.append(findingsBlock(result.findings, findingsTitle));
   if (result.urls) results.append(urlResultsBlock(result.urls, result.urls_total));
   results.hidden = false;
-  results.scrollIntoView({ behavior: "smooth", block: "start" });
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  results.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
 }
 
-tabs.url.addEventListener("click", () => setMode("url"));
-tabs.email.addEventListener("click", () => setMode("email"));
+tabs.url.addEventListener("click", () => { setMode("url"); urlInput.focus(); });
+tabs.email.addEventListener("click", () => { setMode("email"); emailInput.focus(); });
+for (const tab of Object.values(tabs)) {
+  tab.addEventListener("keydown", (event) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    let mode = tab === tabs.url ? "email" : "url";
+    if (event.key === "Home") mode = "url";
+    if (event.key === "End") mode = "email";
+    setMode(mode);
+    tabs[mode].focus();
+  });
+}
 for (const button of document.querySelectorAll(".reset")) button.addEventListener("click", resetAll);
 
 emailFile.addEventListener("change", () => {

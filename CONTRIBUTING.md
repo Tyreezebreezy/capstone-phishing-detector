@@ -43,4 +43,4 @@ For Mermaid changes, verify the source renders in GitHub or with Mermaid CLI. Ke
 
 ## Pull requests
 
-Do not force-push shared branches or overwrite another student's changes. Use a pull request and wait for classmate review. The private repository is [Tyreezebreezy/capstone-phishing-detector](https://github.com/Tyreezebreezy/capstone-phishing-detector). Clone it after accepting the owner's invitation; confirm `git remote -v` before pushing.
+Do not force-push shared branches or overwrite another student's changes. Use a pull request and wait for classmate review. The repository is [Tyreezebreezy/capstone-phishing-detector](https://github.com/Tyreezebreezy/capstone-phishing-detector). It is public, but pushing to it requires accepting the owner's collaborator invitation; confirm `git remote -v` before pushing.

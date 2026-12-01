@@ -10,7 +10,7 @@ On 64-bit Windows with Python 3.10 or newer and the `py` launcher:
 powershell -ExecutionPolicy Bypass -File packaging\build_windows.ps1 -Version 1.0.0
 ```
 
-The script creates `.venv-build`, installs the version pinned in `packaging/requirements-build.txt`, runs the tests, builds `dist\PhishingDetector.exe`, runs `packaging/smoke_test.py` against it, and writes `release\PhishingDetector-Windows-v<version>.zip`. It deletes any earlier `release` folder. `build/`, `dist/`, `release/` and `.venv-build/` are ignored by Git.
+The script creates `.venv-build`, installs the version pinned in `packaging/requirements-build.txt`, runs the tests, builds `dist\PhishingDetector.exe`, runs `packaging/smoke_test.py` against it, and writes `release\PhishingDetector-Windows-v<version>.zip`. It replaces an earlier staging folder and ZIP of the same version. `build/`, `dist/`, `release/` and `.venv-build/` are ignored by Git.
 
 | ZIP content | Purpose |
 |---|---|

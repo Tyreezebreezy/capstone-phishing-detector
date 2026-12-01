@@ -22,7 +22,8 @@ Assert-Success "PyInstaller"
 & $python packaging\smoke_test.py dist\PhishingDetector.exe; Assert-Success "smoke test"
 
 $stage = "release\PhishingDetector-Windows"
-if (Test-Path release) { Remove-Item release -Recurse -Force }
+$zip = "release\PhishingDetector-Windows-v$Version.zip"
+foreach ($old in $stage, $zip) { if (Test-Path $old) { Remove-Item $old -Recurse -Force } }
 New-Item -ItemType Directory $stage | Out-Null
 Copy-Item dist\PhishingDetector.exe, packaging\README_FIRST.txt $stage
 $pythonHome = & $python -c "import sys; print(sys.base_prefix)"
@@ -30,9 +31,8 @@ Copy-Item (Join-Path $pythonHome "LICENSE.txt") "$stage\PYTHON_LICENSE.txt"
 $hash = (Get-FileHash "$stage\PhishingDetector.exe" -Algorithm SHA256).Hash.ToLower()
 Set-Content "$stage\SHA256SUMS.txt" "$hash  PhishingDetector.exe" -Encoding ascii
 
-$zip = "release\PhishingDetector-Windows-v$Version.zip"
 # Compress-Archive in Windows PowerShell 5.1 writes backslashes into ZIP entry names.
-& $python -c "import shutil, sys; shutil.make_archive(sys.argv[1], 'zip', 'release', 'PhishingDetector-Windows')" "releasePhishingDetector-Windows-v$Version"; Assert-Success "zip"
+& $python -c "import shutil, sys; shutil.make_archive(sys.argv[1], 'zip', 'release', 'PhishingDetector-Windows')" "release/PhishingDetector-Windows-v$Version"; Assert-Success "zip"
 "EXE SHA256: $hash"
 "ZIP SHA256: " + (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
 "ZIP: $zip"
